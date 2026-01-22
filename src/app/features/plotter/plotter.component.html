@@ -1,0 +1,57 @@
+<style>
+  .plotter-layout { display: flex; gap: 20px; }
+  /* Tes autres styles ici */
+</style>
+
+<div class="main-container" style="display: flex; gap: 2rem; padding: 2rem;">
+      
+      <!-- Section Formulaire (Sidebar) -->
+      <section class="controls" style="width: 390px; background: #f8f9fa; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        <h2 style="margin-top: 0;">Fonctions</h2>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <label>Expression mathématique</label>
+          <input [(ngModel)]="currentFormula" 
+                 placeholder="ex: x^2 + log(x)" 
+                 style="padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+          
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <input type="number" [(ngModel)]="rangeStart" placeholder="Début">
+            <input type="number" [(ngModel)]="rangeEnd" placeholder="Fin">
+          </div>
+
+          <button (click)="addCurve()" 
+                  [disabled]="!currentFormula || plotterService.plotState().hasOwnProperty(currentFormula)"
+                  style="background: #2563eb; color: white; padding: 10px; border: none; border-radius: 4px; cursor: pointer;">
+            Tracer la courbe
+          </button>
+        </div>
+
+        <hr style="margin: 20px 0;">
+
+        <!-- Liste des courbes actives -->
+        <div *ngIf="hasData()">
+          <h4 style="margin-bottom: 8px;">Légende</h4>
+          <ul style="list-style: none; padding: 0;">
+            <li *ngFor="let item of plotterService.plotState() | keyvalue" 
+                style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; padding: 5px; background: white; border-radius: 4px;">
+              <span style="font-family: monospace;">{{ item.key }}</span>
+              <button (click)="plotterService.removeCurve(item.key.toString())" 
+                      style="background: none; border: none; color: #dc2626; cursor: pointer;">✕</button>
+            </li>
+          </ul>
+          <button (click)="plotterService.clearAll()" style="width: 100%; margin-top: 10px; border: 1px solid #dc2626; color: #dc2626; background: white; padding: 5px;">
+            Effacer tout
+          </button>
+        </div>
+      </section>
+
+      <!-- Section Graphique (Côté client seulement) -->
+      <section class="chart-area" style="flex: 1; min-height: 500px;" *ngIf="isBrowser">
+        <canvas baseChart 
+          [data]="chartData()" 
+          [options]="chartOptions" 
+          [type]="lineChartType">
+        </canvas>
+      </section>
+    </div>
